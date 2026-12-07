@@ -1,6 +1,8 @@
-"use client";
+﻿"use client";
 
 import { useCallback, useRef, useState } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 const BACKEND_URL =
   process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
@@ -12,15 +14,28 @@ const STAGE_LABELS = [
   "Step 4 - Critic reviewing the report ...",
 ];
 
+function MarkdownBlock({ content, className = "" }) {
+  return (
+    <div className={`md ${className}`.trim()}>
+      <ReactMarkdown remarkPlugins={[remarkGfm]}>{content || ""}</ReactMarkdown>
+    </div>
+  );
+}
+
 export default function Home() {
   const [topic, setTopic] = useState("");
   const [status, setStatus] = useState("idle"); // idle | starting | running | done | error
   const [stage, setStage] = useState(0);
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
+  const stageRef = useRef(null);
   const pollRef = useRef(null);
 
-  const stopPolling = useCallback(() => {
+  const stopTimers = useCallback(() => {
+    if (stageRef.current) {
+      clearInterval(stageRef.current);
+      stageRef.current = null;
+    }
     if (pollRef.current) {
       clearInterval(pollRef.current);
       pollRef.current = null;
@@ -29,7 +44,8 @@ export default function Home() {
 
   const startStageTimer = useCallback(() => {
     setStage(0);
-    pollRef.current = setInterval(() => {
+    if (stageRef.current) clearInterval(stageRef.current);
+    stageRef.current = setInterval(() => {
       setStage((s) => Math.min(s + 1, STAGE_LABELS.length - 1));
     }, 8000);
   }, []);
@@ -47,19 +63,20 @@ export default function Home() {
         if (!res.ok) return;
         const data = await res.json();
         if (data.status === "done") {
-          stopPolling();
+          stopTimers();
           setResult(data.result);
           setStatus("done");
         } else if (data.status === "error") {
-          stopPolling();
+          stopTimers();
           setError(data.error || "Research failed.");
           setStatus("error");
         }
       };
       await check();
+      if (pollRef.current) clearInterval(pollRef.current);
       pollRef.current = setInterval(check, 3000);
     },
-    [stopPolling]
+    [stopTimers]
   );
 
   const handleSubmit = async (e) => {
@@ -90,7 +107,7 @@ export default function Home() {
       setStatus("running");
       pollJob(data.job_id);
     } catch (err) {
-      stopPolling();
+      stopTimers();
       setStatus("error");
       if (err.name === "AbortError") {
         setError(
@@ -163,12 +180,15 @@ export default function Home() {
         <section className="results">
           <div className="report-card">
             <h2>Research Report</h2>
-            <pre>{result.report}</pre>
+            <MarkdownBlock content={result.report} />
           </div>
 
           <div className="feedback-card">
-            <h2>Critic Feedback {scoreMatch && <span className="score">{scoreMatch[1]}/10</span>}</h2>
-            <pre>{result.feedback}</pre>
+            <h2>
+              Critic Feedback{" "}
+              {scoreMatch && <span className="score">{scoreMatch[1]}/10</span>}
+            </h2>
+            <MarkdownBlock content={result.feedback} />
           </div>
 
           <details className="raw-card">

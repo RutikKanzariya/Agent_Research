@@ -47,7 +47,7 @@ def run_research_pipeline(topic : str) -> dict:
         "research" : research_combined
     })
 
-    print("\n Final Report \n {state['report']}")
+    print("\n Final Report \n", state['report'])
 
     # Critic Report
     print("\n", "="*50)

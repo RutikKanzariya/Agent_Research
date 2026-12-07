@@ -40,21 +40,35 @@ def build_reader_agent():
 # Writer Chain (LCEL ->Langchain Expression Language)
 writer_prompt = ChatPromptTemplate.from_messages(
     [
-        ("system","You are an expert research writer, Write clear, Structured and insightful reports."),
-        ("human","""write a detailed research report on the topic below.
-         
-        Topic: {topic}
+        (
+            "system",
+            "You are an expert research writer. Produce polished, well-structured research reports in clean Markdown. "
+            "Use clear headings, bullet points, and tables when helpful. Do not include preamble or meta commentary.",
+        ),
+        (
+            "human",
+            """Write a detailed research report on the topic below.
 
-        Research Gathered:
-        {research}
+Topic: {topic}
 
-        Structure the report as:
-        - Introduction
-        - Key Findings (minimum 3 well-explained points)
-        - Conclusion
-        - Sources (list all URLs found in the research)
+Research Gathered:
+{research}
 
-        Be detailed, factual and professional."""),
+Output requirements (strict):
+- Return ONLY valid Markdown (no code fences around the whole report).
+- Start with: # <Report Title>
+- Include these sections in this order:
+  ## 1. Introduction
+  ## 2. Key Findings
+  ## 3. Practical Implications / Applications
+  ## 4. Challenges and Limitations
+  ## 5. Conclusion
+  ## 6. Sources
+- In Key Findings, include at least 3 well-explained points and use a Markdown table where it improves clarity.
+- Use concise paragraphs and bullet points; avoid raw/unformatted text blocks.
+- Be factual, professional, and easy to scan.
+- In Sources, list all URLs found in the research as a numbered list.""",
+        ),
     ]
 )
 
