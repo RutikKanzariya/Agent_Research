@@ -22,7 +22,7 @@ function toText(value) {
   }
   if (typeof value === "object") {
     if (typeof value.text === "string") return value.text;
-    if (typeof value.content !== undefined) return toText(value.content);
+    if (value.content !== undefined) return toText(value.content);
     return JSON.stringify(value, null, 2);
   }
   return String(value);
