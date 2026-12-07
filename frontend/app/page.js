@@ -14,10 +14,24 @@ const STAGE_LABELS = [
   "Step 4 - Critic reviewing the report ...",
 ];
 
+function toText(value) {
+  if (value == null) return "";
+  if (typeof value === "string") return value;
+  if (Array.isArray(value)) {
+    return value.map(toText).filter(Boolean).join("\n");
+  }
+  if (typeof value === "object") {
+    if (typeof value.text === "string") return value.text;
+    if (typeof value.content !== undefined) return toText(value.content);
+    return JSON.stringify(value, null, 2);
+  }
+  return String(value);
+}
+
 function MarkdownBlock({ content, className = "" }) {
   return (
     <div className={`md ${className}`.trim()}>
-      <ReactMarkdown remarkPlugins={[remarkGfm]}>{content || ""}</ReactMarkdown>
+      <ReactMarkdown remarkPlugins={[remarkGfm]}>{toText(content)}</ReactMarkdown>
     </div>
   );
 }
@@ -121,7 +135,7 @@ export default function Home() {
     }
   };
 
-  const scoreMatch = result?.feedback?.match(/Score:\s*(\d+)\s*\/\s*10/i);
+  const scoreMatch = toText(result?.feedback).match(/Score:\s*(\d+)\s*\/\s*10/i);
 
   return (
     <main className="container">
@@ -193,12 +207,12 @@ export default function Home() {
 
           <details className="raw-card">
             <summary>Show raw search results</summary>
-            <pre>{result.search_result}</pre>
+            <pre>{toText(result.search_result)}</pre>
           </details>
 
           <details className="raw-card">
             <summary>Show scraped content</summary>
-            <pre>{result.scrapped_result}</pre>
+            <pre>{toText(result.scrapped_result)}</pre>
           </details>
         </section>
       )}
