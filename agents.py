@@ -2,22 +2,16 @@ from langchain.agents import create_agent
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
-from langchain_groq import ChatGroq
 
-from tools import web_search,scrape_url
+from tools import web_search, scrape_url
 import os
 from dotenv import load_dotenv
 
 load_dotenv()
 
-# llm = ChatGoogleGenerativeAI(
-#     model = "gemini-2.5-pro",
-#     google_api_key = os.getenv("GOOGLE_API_KEY"),
-#     temperature=0
-# )
-llm = ChatGroq(
-    model=os.getenv("GROQ_MODEL", "openai/gpt-oss-120b"),
-    api_key=os.getenv("GROQ_API_KEY"),
+llm = ChatGoogleGenerativeAI(
+    model=os.getenv("GEMINI_MODEL", "gemini-2.0-flash"),
+    google_api_key=os.getenv("GOOGLE_API_KEY"),
     temperature=0,
     max_retries=2,
 )
