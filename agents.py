@@ -18,7 +18,8 @@ load_dotenv()
 llm = ChatGroq(
     model=os.getenv("GROQ_MODEL", "openai/gpt-oss-120b"),
     api_key=os.getenv("GROQ_API_KEY"),
-    temperature=0
+    temperature=0,
+    max_retries=2,
 )
 
 # First Agent

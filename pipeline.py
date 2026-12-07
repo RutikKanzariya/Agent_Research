@@ -38,8 +38,8 @@ def run_research_pipeline(topic : str) -> dict:
     print("="*50)
 
     research_combined = (
-        f"SEARCH RESULTS : \n {state['search_result']} \n\n"
-        f"DETAILED SCRAPED CONTENT : \n {state['scrapped_result']} \n\n"
+        f"SEARCH RESULTS : \n {state['search_result'][:4000]} \n\n"
+        f"DETAILED SCRAPED CONTENT : \n {state['scrapped_result'][:6000]} \n\n"
     )
 
     state['report'] = writer_chain.invoke({
